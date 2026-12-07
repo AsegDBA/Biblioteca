@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Página no encontrada · Biblioteca Digital{% endblock %}
+{% block content %}
+<section class="empty-state error-page">
+  <p class="eyebrow">404</p><h1>Página no encontrada</h1><p>{{ message }}</p>
+  <a class="button button-primary" href="/">Volver al inicio</a>
+</section>
+{% endblock %}

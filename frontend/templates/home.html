@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Inicio · Biblioteca Digital{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">LECTURA PARA TODOS</p>
+    <h1>Encuentra tu próxima historia.</h1>
+    <p>Explora el catálogo, solicita préstamos y administra tus devoluciones desde un solo lugar.</p>
+    <a class="button button-primary" href="/books">Explorar catálogo</a>
+  </div>
+  <div class="hero-mark" aria-hidden="true">B.</div>
+</section>
+
+{% if user %}
+  <section class="section-heading">
+    <div><p class="eyebrow">TU CUENTA</p><h2>Hola, {{ user.name }}</h2></div>
+    <div class="debt-card"><span>Adeudo acumulado</span><strong>${{ "%.2f"|format(debt) }} MXN</strong></div>
+  </section>
+  <section class="section-heading compact-heading">
+    <div><h2>Préstamos activos</h2><p>{{ active_loans|length }} de {{ max_active_loans }} disponibles</p></div>
+    {% if user.role == "admin" %}<a class="button button-secondary" href="/admin">Panel administrativo</a>{% endif %}
+  </section>
+  {% if active_loans %}
+    <div class="loan-list">
+      {% for loan in active_loans %}
+      <article class="loan-card">
+        <div><p class="eyebrow">VENCE {{ loan.due_date.strftime("%d/%m/%Y") }}</p><h3>{{ loan.book.title }}</h3><p>{{ loan.book.author }}</p></div>
+        {% if loan.due_date < today %}<span class="status status-late">Vencido</span>{% else %}<span class="status status-active">Activo</span>{% endif %}
+        <div class="loan-actions">
+          <form action="/loans/{{ loan.id }}/return" method="post">{% include "csrf.html" %}<button class="button button-secondary" type="submit">Devolver</button></form>
+          <details>
+            <summary>Solicitar prórroga</summary>
+            <form class="stack-form extension-form" action="/loans/{{ loan.id }}/extensions" method="post">
+              {% include "csrf.html" %}
+              <label>Días solicitados <input type="number" name="requested_days" min="1" max="30" value="7" required></label>
+              <label>Mensaje para administración <textarea name="message" minlength="5" maxlength="2000" required placeholder="Explica por qué necesitas más tiempo"></textarea></label>
+              <button class="button button-primary" type="submit">Enviar solicitud</button>
+            </form>
+          </details>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">No tienes préstamos activos. <a href="/books">Busca un libro para empezar.</a></div>
+  {% endif %}
+{% else %}
+  <section class="feature-grid">
+    <article><span class="feature-number">01</span><h2>Un catálogo a tu alcance</h2><p>Busca por título, ISBN o texto libre, y consulta disponibilidad al instante.</p></article>
+    <article><span class="feature-number">02</span><h2>Préstamos sencillos</h2><p>Solicita libros hasta por 30 días y revisa tus fechas de devolución.</p></article>
+    <article><span class="feature-number">03</span><h2>Comunicación directa</h2><p>Solicita una prórroga y recibe una respuesta de la administración.</p></article>
+  </section>
+{% endif %}
+{% endblock %}

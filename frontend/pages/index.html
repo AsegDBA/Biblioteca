@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Acceso a la Biblioteca Digital">
+  <title>Biblioteca Digital</title>
+  <style>
+    :root{font-family:Arial,sans-serif;color:#1d2b24;background:#f7f8f4}*{box-sizing:border-box}
+    body{min-height:100vh;margin:0;display:grid;place-items:center;padding:24px}
+    main{width:min(600px,100%);padding:clamp(28px,7vw,54px);background:#fff;border:1px solid #e2e8e1;border-radius:14px;box-shadow:0 20px 60px #1d2b2412}
+    .eyebrow{color:#2e624c;font-size:.75rem;font-weight:bold;letter-spacing:.14em}
+    h1{margin:.5rem 0;font-family:Georgia,serif;font-size:clamp(2.2rem,8vw,3.8rem);line-height:1.04}
+    p{color:#6b776f;line-height:1.6}label{display:block;margin:24px 0 7px;font-size:.9rem;font-weight:bold}
+    input{width:100%;padding:13px;border:1px solid #d5ded5;border-radius:6px;font-size:1rem}
+    button{margin-top:12px;padding:12px 18px;border:0;border-radius:6px;background:#2e624c;color:white;font-size:1rem;font-weight:bold;cursor:pointer}
+    button:hover{background:#234b39}.hint{font-size:.82rem}
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">BIBLIOTECA DIGITAL</p>
+    <h1>Tu próxima lectura te espera.</h1>
+    <p>La aplicación utiliza renderizado del lado del servidor. Ingresa la URL pública del backend para abrir el catálogo y gestionar tus préstamos.</p>
+    <form id="launch-form">
+      <label for="backend-url">URL del servidor de la biblioteca</label>
+      <input id="backend-url" type="url" placeholder="https://tu-app.onrender.com" required>
+      <button type="submit">Abrir biblioteca</button>
+    </form>
+    <p class="hint">La URL se guarda solo en este navegador. La página estática de GitHub Pages no almacena datos de cuentas ni préstamos.</p>
+  </main>
+  <script>
+    const field = document.getElementById("backend-url");
+    field.value = localStorage.getItem("biblioteca-backend") || "";
+    document.getElementById("launch-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const target = new URL(field.value);
+      if (target.protocol !== "https:" && target.hostname !== "localhost" && target.hostname !== "127.0.0.1") {
+        alert("Por seguridad, la URL debe usar HTTPS.");
+        return;
+      }
+      localStorage.setItem("biblioteca-backend", target.origin);
+      window.location.assign(target.origin);
+    });
+  </script>
+</body>
+</html>

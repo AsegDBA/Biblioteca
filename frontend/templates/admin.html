@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Administración · Biblioteca Digital{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <p class="eyebrow">GESTIÓN</p>
+  <h1>Panel de administración</h1>
+  <p>Revisa las solicitudes de prórroga, los préstamos y las cuentas registradas.</p>
+</section>
+<section class="admin-section">
+  <div class="section-heading"><div><h2>Solicitudes de prórroga</h2><p>Aprueba o rechaza cada petición de los usuarios.</p></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Usuario y libro</th><th>Mensaje</th><th>Plazo</th><th>Estado</th><th>Resolver</th></tr></thead>
+      <tbody>
+      {% for item in requests %}
+        <tr>
+          <td><strong>{{ item.user.name }}</strong><br>{{ item.loan.book.title }}</td>
+          <td>{{ item.message }}</td>
+          <td>{{ item.requested_days }} días</td>
+          <td><span class="status status-{{ item.status }}">{{ item.status }}</span></td>
+          <td>
+            {% if item.status == "pending" %}
+            <form class="decision-form" action="/admin/extensions/{{ item.id }}/approve" method="post">
+              {% include "csrf.html" %}
+              <input name="reply" maxlength="1000" placeholder="Respuesta (opcional)" aria-label="Respuesta al usuario">
+              <button class="button button-primary" type="submit">Aprobar</button>
+            </form>
+            <form class="decision-form" action="/admin/extensions/{{ item.id }}/reject" method="post">
+              {% include "csrf.html" %}
+              <input name="reply" maxlength="1000" placeholder="Motivo (opcional)" aria-label="Motivo del rechazo">
+              <button class="button button-secondary" type="submit">Rechazar</button>
+            </form>
+            {% else %}{{ item.admin_reply or "Sin respuesta" }}{% endif %}
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="5">Todavía no hay solicitudes.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="admin-section">
+  <div class="section-heading"><div><h2>Usuarios</h2><p>Solo la administración puede asignar permisos administrativos.</p></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Adeudo</th><th>Actualizar rol</th></tr></thead>
+      <tbody>{% for account in users %}
+        <tr>
+          <td>{{ account.name }}</td><td>{{ account.email }}</td><td>{{ account.role }}</td>
+          <td>${{ "%.2f"|format(user_debts.get(account.id, 0)) }} MXN</td>
+          <td>
+          {% if account.id != user.id %}
+            <form class="role-form" action="/admin/users/{{ account.id }}/role" method="post">
+              {% include "csrf.html" %}
+              <select name="role" aria-label="Rol para {{ account.name }}">
+                <option value="borrower" {% if account.role == "borrower" %}selected{% endif %}>Cliente</option>
+                <option value="admin" {% if account.role == "admin" %}selected{% endif %}>Administración</option>
+              </select>
+              <button class="button button-secondary" type="submit">Guardar</button>
+            </form>
+          {% else %}<span class="muted">Tu cuenta</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+</section>
+<section class="admin-section">
+  <div class="section-heading"><div><h2>Préstamos recientes</h2><p>Se muestran hasta 100 registros.</p></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Libro</th><th>Usuario</th><th>Préstamo</th><th>Vencimiento</th><th>Devolución</th><th>Adeudo</th><th></th></tr></thead>
+      <tbody>{% for loan in loans %}
+        <tr>
+          <td>{{ loan.book.title }}</td><td>{{ loan.user.name }}</td>
+          <td>{{ loan.borrowed_on.strftime("%d/%m/%Y") }}</td>
+          <td>{{ loan.due_date.strftime("%d/%m/%Y") }}</td>
+          <td>{{ loan.returned_on.strftime("%d/%m/%Y") if loan.returned_on else "Pendiente" }}</td>
+          <td>${{ "%.2f"|format(loan_fees.get(loan.id, loan.late_fee)) }} MXN</td>
+          <td>{% if not loan.returned_on %}<form action="/loans/{{ loan.id }}/return" method="post">{% include "csrf.html" %}<button class="button button-secondary" type="submit">Devolver</button></form>{% endif %}</td>
+        </tr>
+      {% else %}<tr><td colspan="7">No hay préstamos registrados.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
